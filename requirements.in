@@ -1,0 +1,23 @@
+# Core Dependencies
+streamlit
+pypdf
+langchain
+langchain-community
+langchain-openai
+faiss-cpu
+openai
+python-dotenv
+tiktoken
+sentence-transformers
+flashrank
+
+# Advanced Document Processing
+# docling==2.65.0
+# docling-core==2.57.0
+rank-bm25
+
+# For Anthropic Claude support:
+langchain-anthropic
+
+# For Google Gemini support:
+langchain-google-genai

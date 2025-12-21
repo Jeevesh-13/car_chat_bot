@@ -1,8 +1,8 @@
 import os
 from typing import List, Dict
 from pypdf import PdfReader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.schema import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
 from src.config.constants import CHUNK_SIZE, CHUNK_OVERLAP, TEXT_SEPARATORS
 
 
@@ -52,6 +52,9 @@ class DocumentProcessor:
                         "page_number": page_num + 1,
                         "source": pdf_path
                     })
+            print(f"Total pages: {len(pages)}")
+            print(f"First page content: {pages[0].page_content[:100]}")
+            print(f"Metadata: {pages[0].metadata}")
         except Exception as e:
             raise Exception(f"Error reading PDF {pdf_path}: {str(e)}")
         

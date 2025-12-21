@@ -1,13 +1,18 @@
 import os
 from typing import List, Optional, Dict
-from langchain.schema import Document
+from flashrank import Ranker
+from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
+from langchain_community.document_compressors import FlashrankRerank
 from src.config.constants import (
     EMBEDDING_MODEL, 
     EMBEDDING_DEVICE, 
     NORMALIZE_EMBEDDINGS, 
-    VECTOR_STORE_DIR
+    VECTOR_STORE_DIR,
+    RERANKER_FLAG, 
+    RERANKER_MODEL
 )
 
 
@@ -15,7 +20,8 @@ class VectorStoreManager:
     def __init__(
         self,
         embedding_model: str = EMBEDDING_MODEL,
-        store_dir: str = VECTOR_STORE_DIR
+        store_dir: str = VECTOR_STORE_DIR,
+        reranker_flag: bool = RERANKER_FLAG
     ):
         """
         Initialize the vector store manager.
@@ -28,6 +34,8 @@ class VectorStoreManager:
         self.store_dir = store_dir
         self.embeddings = None
         self.vector_stores = {}
+        self.reranker_flag = reranker_flag
+        self.reranker = None
         os.makedirs(store_dir, exist_ok=True)
     
     def _get_embeddings(self):
@@ -39,6 +47,12 @@ class VectorStoreManager:
                 encode_kwargs={'normalize_embeddings': NORMALIZE_EMBEDDINGS}
             )
         return self.embeddings
+
+    def _get_reranker(self):
+        """Get or create reranker model."""
+        if self.reranker is None:
+            self.reranker = FlashrankRerank(client=Ranker(model_name=RERANKER_MODEL))
+        return self.reranker
     
     def create_vector_store(
         self,
@@ -155,7 +169,15 @@ class VectorStoreManager:
             raise ValueError(f"Vector store for {car_model} not found")
         
         # Perform similarity search
-        results = vector_store.similarity_search(query, k=k)
+        if not self.reranker_flag:
+            results = vector_store.similarity_search(query, k=k)
+        else:
+            base_retriever = vector_store.as_retriever(search_kwargs={"k": k*2})
+            compression_retriever = ContextualCompressionRetriever(
+                base_compressor=self._get_reranker(),
+                base_retriever=base_retriever
+            )
+            results = compression_retriever.invoke(query)[:k]
         
         return results
     

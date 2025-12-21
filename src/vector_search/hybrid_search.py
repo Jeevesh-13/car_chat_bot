@@ -2,7 +2,7 @@ import os
 import pickle
 from typing import List, Optional, Dict, Tuple
 from rank_bm25 import BM25Okapi
-from langchain.schema import Document
+from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from src.config.constants import (

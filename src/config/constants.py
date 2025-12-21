@@ -9,6 +9,8 @@ EMBEDDING_DEVICE = "cpu"
 NORMALIZE_EMBEDDINGS = True
 VECTOR_STORE_DIR = "src/data/vector_stores"
 MANUALS_DIR = "src/data/manuals"
+RERANKER_FLAG = True
+RERANKER_MODEL = "ms-marco-MiniLM-L-12-v2"
 
 # Search Constants
 TOP_K_RESULTS = 5
