@@ -449,7 +449,8 @@ def main():
         )
         
         # Clear example question after use
-        if 'example_question' in st.session_state:
+        if 'example_question' in st.session_state and not question.strip():
+            question = st.session_state.example_question
             del st.session_state.example_question
         
         if st.button(UI_BUTTON_TEXT, use_container_width=True):

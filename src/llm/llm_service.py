@@ -20,8 +20,7 @@ from src.config.constants import (
 )
 from src.config.prompts import (
     MOCK_RESPONSE_TEMPLATE,
-    SYSTEM_MESSAGE,
-    USER_MESSAGE,
+    QA_PROMPT_TEMPLATE,
     ERROR_PROCESSING
 )
 from typing import List
@@ -162,11 +161,7 @@ class LLMService:
         Returns:
             ChatPromptTemplate for question answering
         """
-        messages = [
-            ("system", SYSTEM_MESSAGE),
-            ("user", USER_MESSAGE)
-        ]
-        return ChatPromptTemplate.from_messages(messages)
+        return ChatPromptTemplate.from_template(QA_PROMPT_TEMPLATE)
     
     def format_documents(self, docs: List[Document]) -> str:
         """
@@ -210,7 +205,6 @@ class LLMService:
         
         # Format context
         context = self.format_documents(context_docs)
-        print(context)
         
         # Create prompt
         prompt = self.create_qa_prompt()

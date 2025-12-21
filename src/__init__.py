@@ -1,5 +1,5 @@
 # Document Processing Module
-from src.document_processing import DoclingProcessor, DocumentProcessor
+from src.document_processing import DocumentProcessor
 
 # Vector Search Module
 from src.vector_search import VectorStoreManager
@@ -9,7 +9,6 @@ from src.llm import LLMService, CarDetector
 
 __all__ = [
     # Document Processing
-    'DoclingProcessor',
     'DocumentProcessor',
     
     # Vector Search
