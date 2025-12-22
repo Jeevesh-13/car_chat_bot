@@ -229,6 +229,11 @@ if 'llm_service' not in st.session_state:
 if 'car_detector' not in st.session_state:
     st.session_state.car_detector = CarDetector()
 
+if 'example_question' not in st.session_state:
+    st.session_state.example_question = None
+
+if 'question_input' not in st.session_state:
+    st.session_state.question_input = None
 
 @st.cache_resource
 def initialize_services():
@@ -275,6 +280,7 @@ def display_sidebar():
         for example in examples:
             if st.button(example, key=f"example_{example}", use_container_width=True):
                 st.session_state.example_question = example
+                st.session_state.question_input = example
         
         st.markdown("---")
         
@@ -447,9 +453,10 @@ def main():
             key="question_input",
             label_visibility="collapsed"
         )
+        question = st.session_state.question_input
         
         # Clear example question after use
-        if 'example_question' in st.session_state and not question.strip():
+        if 'example_question' in st.session_state and not question:
             question = st.session_state.example_question
             del st.session_state.example_question
         
